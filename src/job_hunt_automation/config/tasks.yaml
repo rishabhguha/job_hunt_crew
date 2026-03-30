@@ -1,0 +1,88 @@
+research_companies_task:
+  description: >
+    Research and compile a list of software engineering companies that are known to
+    offer salaries above {min_salary} for frontend, full stack, or backend engineering
+    roles. Follow this process strictly:
+
+    1. Search levels.fyi for verified compensation data for software engineers in India.
+       Record the median and P75 total compensation (base + bonus + equity) for each company.
+    2. Cross-reference with Glassdoor and Naukri.com to validate the salary range and note any discrepancies.
+    3. Prioritise Reddit as a qualitative signal — search r/cscareerquestionsIN,
+       r/developersIndia, and r/cscareerquestions for first-hand salary disclosures,
+       offer letter discussions, and company reviews. Use these to confirm or flag
+       companies where official data may be misleading.
+    4. Include both product companies and service/consulting firms, but clearly label each.
+    5. Exclude companies where compensation is predominantly variable or equity-heavy
+       without a strong base.
+    6. Deduplicate and rank companies by their verified median compensation.
+
+    Target role types (in priority order): Frontend Engineer, Full Stack Engineer,
+    Backend Engineer.
+  expected_output: >
+    A structured YAML or Markdown list of at least 20 companies, each containing:
+    - company_name: string
+    - company_type: (Product / Service / Startup / MNC)
+    - relevant_roles: list of role types they hire for (Frontend / Full Stack / Backend)
+    - salary_range_inr: string (e.g. "25–40 LPA")
+    - salary_source: primary source used (levels.fyi / Glassdoor / Reddit)
+    - reddit_signal: brief note on community sentiment if found, else "N/A"
+    - notes: any caveats (e.g. "equity-heavy", "variable component significant")
+  agent: company_researcher
+
+job_search_task:
+  description: >
+    Using the company list produced by the research_companies_task, find all currently
+    open software engineering job postings in India that match the following criteria:
+    - Role type: Frontend (priority), Full Stack, or Backend
+    - Experience required: {experience_range} years (0–5 YOE)
+    - Location: India (any city — Bengaluru, Hyderabad, Pune, Delhi NCR, Mumbai preferred)
+    - Posting status: Active / Open only — do not include expired or closed listings
+
+    Search process for EACH company:
+    1. First, visit the company's official careers page (e.g. careers.company.com or
+       company.com/jobs). Extract all matching open roles with their direct application URLs.
+    2. Then search LinkedIn Jobs filtering by company name, India location, and experience level.
+       Record any additional roles not found on the careers page.
+    3. Finally, check Indeed for any supplementary listings.
+    4. Deduplicate across sources — if the same role appears on multiple platforms,
+       keep the direct company careers link as the primary URL.
+    5. Skip roles that require more than 5 years of experience or are explicitly
+       senior/staff/principal/director level.
+    6. If a company has no open roles matching the criteria, mark it as "No current openings"
+       rather than omitting it.
+  expected_output: >
+    A structured list of all open job postings, grouped by company. Each entry must contain:
+    - company_name: string
+    - job_title: string
+    - role_type: (Frontend / Full Stack / Backend)
+    - location: string (city or "Remote — India")
+    - experience_required: string (e.g. "2–4 years")
+    - application_url: direct URL to the job posting or application page
+    - source: where the listing was found (Careers Page / LinkedIn / Indeed)
+    - date_posted: date or "Unknown"
+    - notes: any relevant detail (e.g. "contract role", "hybrid", "product team")
+  agent: job_opening_scout
+
+compile_report_task:
+  description: >
+    Using the outputs of research_companies_task and job_search_task, produce a
+    comprehensive, well-formatted Markdown job hunt report. The report must be
+    structured as follows:
+
+    1. **Job Listings Table** — A Markdown table with ALL open roles found, with
+       the following columns:
+       | # | Company | Role | Type | Location | YOE | Salary (Predicted) | Apply | Source |
+       Sort by: Role Type (Frontend first), then by Predicted Salary (descending).
+
+    3. **Search Metadata** — Date of report generation, sources searched, total
+       companies researched, total roles found.
+
+    Use clean Markdown with proper headers, tables, and bullet points. Do not pad with
+    filler content. Every section must be actionable and directly useful to a job seeker.
+  expected_output: >
+    A single, complete Markdown document (.md file) named job_hunt_report.md containing
+    all six sections described above. The document must be self-contained — a job seeker
+    should be able to open it and immediately know which roles to apply for, in what order,
+    and why. Minimum 50 job listings if available. All application URLs must be direct links,
+    not search result pages.
+  agent: job_report_compiler
